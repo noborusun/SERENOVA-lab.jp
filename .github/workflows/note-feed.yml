@@ -1,1 +1,22 @@
-
+name: note-feed
+on:
+  schedule:
+    - cron: '15 22,10 * * *'   # 毎日 07:15 と 19:15 JST
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: node scripts/fetch_note.js
+      - name: Commit
+        run: |
+          git config user.name "serenova-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add data/posts.json
+          git diff --cached --quiet || (git commit -m "note: new posts" && git pull --rebase && git push)
