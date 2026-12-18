@@ -1862,6 +1862,17 @@ window.addEventListener('scroll', () => {
 <script>
 (function(){
   var g=document.querySelector('#blog .blog-grid');
+  function id(u){var m=/\/n\/(n[0-9a-z]+)/.exec(u);return m?m[1]:u}
+  function add(p){
+    var have=[].some.call(g.querySelectorAll('a.blog-card'),function(e){return id(e.href)===id(p.url)||e.querySelector('.blog-card-title').textContent.trim()===p.title});
+    if(have||p.url.indexOf('https://note.com/hip_donkey570/')!==0)return;
+    var e=document.createElement('a');e.className='blog-card visible reveal';e.href=p.url;e.target='_blank';e.rel='noopener';e.dataset.date=p.date;
+    e.innerHTML='<div class="blog-card-thumb pickup" style="background:linear-gradient(135deg,#0b5f6b,#1a9aa5)"><span class="blog-card-thumb-label"></span></div><div class="blog-card-body"><div class="blog-card-title"></div><div class="blog-card-meta"><span>セレノバ金融教育ラボ</span></div></div>';
+    var s=/^【(.{1,20}?)】/.exec(p.title);
+    e.querySelector('.blog-card-thumb-label').textContent=s?s[1]:'note 新着';
+    e.querySelector('.blog-card-title').textContent=p.title;g.appendChild(e);
+  }
+  function render(){
   var c=[].slice.call(g.querySelectorAll('a.blog-card')).map(function(e,i){return{e:e,i:i,d:e.dataset.date}});
   c.sort(function(a,b){return b.d.localeCompare(a.d)||b.i-a.i});
   var y='';
@@ -1875,6 +1886,8 @@ window.addEventListener('scroll', () => {
     t.textContent=x.e.querySelector('.blog-card-title').textContent;
     a.append(m,t);document.getElementById(n?'news-sub':'news-main').appendChild(a);
   });
+  }
+  fetch('data/posts.json?'+Date.now()).then(function(r){return r.json()}).then(function(l){l.forEach(add)}).catch(function(){}).then(render);
   var box=document.getElementById('op-rows');
   fetch('https://raw.githubusercontent.com/noborusun/SERENOVA-lab.jp/main/reports/latest.md',{cache:'no-cache'})
   .then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){
