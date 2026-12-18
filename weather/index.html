@@ -68,8 +68,11 @@ MSG=['気圧は安定。体調の波は小さめの日です。','気圧がや�
 $=s=>document.querySelector(s),wd=s=>'日月火水木金土'[new Date(s+'T12:00:00Z').getUTCDay()],
 md=s=>`${+s.slice(5,7)}/${+s.slice(8)}(${wd(s)})`;
 fetch('data.json?'+Date.now()).then(r=>r.json()).then(D=>{
+  const T=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Tokyo'});
+  D.days=D.days.filter(x=>x.date>=T);
+  if(!D.days.length){$('#meta').textContent='予報の更新が止まっています。気象庁の予報をご確認ください。';return;}
   $('#meta').textContent=`${D.place}｜${new Date(D.updated).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'})} 更新`;
-  $('#strip').innerHTML=D.days.map((x,i)=>`<div class="day" data-i="${i}">${i?md(x.date):'今日'}<div class="e">${E[x.cls]}</div>${Math.round(x.tmax)}°/${Math.round(x.tmin)}°<i class="l${x.auto.lv}"></i></div>`).join('');
+  $('#strip').innerHTML=D.days.map((x,i)=>`<div class="day" data-i="${i}">${x.date===T?'今日':md(x.date)}<div class="e">${E[x.cls]}</div>${Math.round(x.tmax)}°/${Math.round(x.tmin)}°<i class="l${x.auto.lv}"></i></div>`).join('');
   $('#alerts').innerHTML=D.alerts.length?D.alerts.map(a=>`<p class="al"><b>${a.title}</b>${a.body}</p>`).join(''):'<span class="sub">今は特別な季節アラートはありません。</span>';
   const show=i=>{const x=D.days[i];
     document.querySelectorAll('.day').forEach((e,k)=>e.classList.toggle('on',k==i));
